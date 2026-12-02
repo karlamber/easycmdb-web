@@ -22,6 +22,8 @@ export const COMPLIANCE_TAGS: readonly ComplianceTag[] = [
   'CMMC',
   'CCPA',
   'SOC2',
+  // Payment card industry
+  'PCI_DSS',
   // EU privacy
   'GDPR',
 ] as const;
@@ -46,6 +48,7 @@ const COMPLIANCE_LABELS: Record<ComplianceTag, string> = {
   CMMC: 'CMMC',
   CCPA: 'CCPA',
   SOC2: 'SOC 2',
+  PCI_DSS: 'PCI DSS',
   GDPR: 'GDPR',
 };
 
@@ -64,6 +67,7 @@ const COMPLIANCE_COLORS: Record<ComplianceTag, string> = {
   CCPA: 'purple',
   GDPR: 'purple',
   SOC2: 'blue-grey',
+  PCI_DSS: 'blue-grey',
 };
 
 const COMPLIANCE_BADGE_CLASSES: Record<ComplianceTag, string> = {
@@ -77,6 +81,7 @@ const COMPLIANCE_BADGE_CLASSES: Record<ComplianceTag, string> = {
   CCPA: 'bg-purple-100 text-purple-800 border-purple-200',
   GDPR: 'bg-purple-100 text-purple-800 border-purple-200',
   SOC2: 'bg-slate-200 text-slate-700 border-slate-300',
+  PCI_DSS: 'bg-slate-200 text-slate-700 border-slate-300',
 };
 
 export function complianceLabel(tag: ComplianceTag): string {
@@ -158,6 +163,10 @@ export const complianceGuidance: readonly ComplianceGuidance[] = [
   {
     tag: 'SOC2',
     when: 'App is in scope for a SOC 2 audit (security, availability, confidentiality, etc.).',
+  },
+  {
+    tag: 'PCI_DSS',
+    when: 'App stores, processes, or transmits payment card data, or can affect the security of systems that do, and is in PCI DSS scope.',
   },
   {
     tag: 'GDPR',
