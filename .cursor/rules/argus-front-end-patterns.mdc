@@ -16,10 +16,10 @@ alwaysApply: true
 - **Two top-level concerns**:
   - **Discover** — read-only listing and detail views (`pages/discover/*`)
   - **Management** — administrative CRUD screens (`pages/manage/*`)
-- **Domain model**: Applications, Landscapes, LandscapeEnvironments, Resources
-  (defined in `src/types/cmdb.ts`).
-- **POC deploy** supports multi-environment deploy (`sb`, `dev`, `tst`, `prod`)
-  wired through GitHub Actions.
+- **Domain model**: Applications, Landscapes, LandscapeEnvironments, Resources,
+  HostingProviders (defined in `src/types/cmdb.ts`).
+- **Deploy**: static build to S3 + CloudFront via `npm run deploy:poc`. Vite
+  modes (`sb`, `dev`, `tst`, `prod`) exist for per-environment builds.
 
 ## Framework & Tools
 
@@ -71,12 +71,16 @@ src/
 │   ├── StatusBadge.tsx
 │   ├── EntitySheet.tsx
 │   ├── ConfirmDialog.tsx
-│   └── DetailDl.tsx
+│   ├── DetailDl.tsx
+│   ├── GlobalSearch.tsx
+│   └── RelationshipMap.tsx
 ├── hooks/
 │   ├── useApplications.ts
 │   ├── useLandscapes.ts
 │   ├── useLandscapeEnvironments.ts
-│   └── useResources.ts
+│   ├── useResources.ts
+│   ├── useHostingProviders.ts
+│   └── useSearchCatalog.ts  # global search; reuses the list pages' query keys
 ├── lib/
 │   ├── utils.ts             # cn()
 │   └── query-client.ts
@@ -158,8 +162,9 @@ export default function AllApplicationsPage(_props: AllApplicationsPageProps) {
 ### Component Rules
 
 - Function components only; typed props via `type` (not untyped `props`).
-- Default export for page components; named exports for shared components when
-  multiple exports exist in one file.
+- Discover pages and `LoginPage`/`AuthCallbackPage` use default exports.
+  Management pages use named exports (`export function ResourcesPage`) and the
+  router adapts them in `lazy()`. Follow the convention of the folder.
 - Server state in TanStack Query hooks — not inline `useEffect` + axios in
   pages unless there is a one-off reason.
 - UI state (search text, sheet open, form drafts) stays local with `useState`.
@@ -239,8 +244,8 @@ the store (`selectIsLoggedIn`, `selectIsAdmin`, `selectCanManageApplications`,
 const isLoggedIn = useAuthStore((s) => selectIsLoggedIn(s));
 ```
 
-Thin wrapper `useAuth.ts` is optional; prefer direct Zustand selectors in
-components and route guards.
+There is no `useAuth` wrapper. Use Zustand selectors directly in components
+and route guards.
 
 ### Server state vs UI state
 
@@ -291,8 +296,12 @@ All domain types live in `src/types/cmdb.ts`:
 - **Vitest** with **happy-dom**.
 - Colocated tests in `__tests__/` adjacent to source (`stores/__tests__/auth.test.ts`).
 - CI: `npm run test:unit:ci`.
-- Ported tests cover auth, cognito, http, provider-account utils; extend with
-  router guard and DataTable smoke tests as needed.
+- Existing tests cover the auth store, cognito, http, the global-search and
+  provider-account utils, and `ResourcesPage`.
+- No `@testing-library/react`. Component tests render with `createRoot` +
+  `act` in a `MemoryRouter` and a fresh `QueryClient`, with
+  `vi.mock('@/api/cmdb')`.
+- Run one file: `npx vitest run <path>`; one test: `npx vitest run -t "<name>"`.
 
 ## Import Patterns
 
@@ -357,24 +366,21 @@ Build-time (Vite `import.meta.env`):
 - `VITE_AUTH_MODE`, `VITE_COGNITO_*`, `VITE_ADMIN_ROLE_CLAIM_VALUE`,
   `VITE_APP_EDIT_ROLE_CLAIM_VALUE`.
 
-See `.env.example` for the full list.
+See `.env.example` for the full list. Per-mode values go in `.env.<mode>`
+(e.g. `.env.poc`, see `.env.poc.example`) and are picked up by
+`npm run build:<mode>`.
 
-GitHub Environments (`sb`, `dev`, `tst`, `prod`) define AWS deploy vars and
-runtime config. Cognito build-time vars are wired through
-`argus-build-manual-any.yml`.
+### GitHub Workflows
 
-### Deploy Workflows
+- `ci.yml` — lint, `tsc`, Vitest, build on PR and push to `main`.
+- `security.yml` — gitleaks secret scan on PR and push to `main`.
 
-- `argus-build-manual-any.yml` — `workflow_dispatch`; pick environment + ref;
-  OIDC role; `npm run build:${env}`; S3 sync; CloudFront invalidate.
-- `quality-auto-report.yml` — ESLint, `tsc`, Vitest, build on PR/push to
-  `main`; comments SPA quality summary on PRs.
-- `tag-commit.yml` — manual sprint tag `vYYYY.SS.N`.
+There is no deploy workflow.
 
-### Local POC deploy
+### Deploy
 
-`npm run deploy:poc` (`scripts/deploy-poc.mjs` + `.env.deploy.poc`) for ad-hoc
-pushes. Prefer GitHub Actions for shared environments.
+`npm run deploy:poc` (`scripts/deploy-poc.mjs` + `.env.deploy.poc`, see
+`.env.deploy.example`) syncs `dist/` to S3 and invalidates CloudFront.
 
 ## Code Quality Rules
 
@@ -395,5 +401,5 @@ When adding a feature or page:
 - [ ] Errors via `parseApiError` + sonner toasts.
 - [ ] Loading and error UI handled.
 - [ ] Route guards updated in `src/router/index.tsx` if needed.
-- [ ] New env vars added to `.env.example` and deploy workflow.
+- [ ] New env vars added to `.env.example`.
 - [ ] Run `lint`, `type-check`, `test:unit:ci` before push.

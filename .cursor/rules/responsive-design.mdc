@@ -8,7 +8,7 @@ alwaysApply: true
 
     Key Principles
     - Write semantic HTML to improve accessibility and SEO.
-    - Use CSS for styling, avoiding inline styles.
+    - Style with Tailwind utility classes in JSX; avoid inline styles unless a value is dynamic.
     - Ensure responsive design using media queries and flexible layouts.
     - Prioritize accessibility by using ARIA roles and attributes.
 
@@ -21,17 +21,15 @@ alwaysApply: true
     - Avoid using deprecated elements (e.g., <font>, <center>).
 
     CSS
-    - Use external stylesheets for CSS.
-    - Use class selectors over ID selectors for styling.
+    - Tailwind CSS v4 utilities; global styles and design tokens (CSS variables) live only in `src/index.css`.
+    - No BEM, no SCSS modules, no per-component stylesheets.
+    - Merge conditional classes with `cn()` from `@/lib/utils`.
     - Use Flexbox and Grid for layout.
-    - Use rem and em units for scalable and accessible typography.
-    - Use CSS variables for consistent theming.
-    - Use BEM (Block Element Modifier) methodology for naming classes.
-    - Avoid !important; use specificity to manage styles.
+    - Use theme tokens (`bg-primary`, `text-muted-foreground`, …) rather than hard-coded hex.
+    - Avoid !important (and Tailwind `!` modifiers); extend shadcn variants instead.
 
     Responsive Design
-    - Use media queries to create responsive layouts.
-    - Use mobile-first approach for media queries.
+    - Use Tailwind's mobile-first breakpoint prefixes (`sm:`, `md:`, `lg:`) rather than hand-written media queries.
     - Ensure touch targets are large enough for touch devices.
     - Use responsive images with srcset and sizes attributes.
     - Use viewport meta tag for responsive scaling.
@@ -44,19 +42,14 @@ alwaysApply: true
     - Use landmarks (e.g., <nav>, <main>, <aside>) for screen readers.
 
     Performance
-    - Minimize CSS and HTML file sizes.
-    - Use CSS minification and compression.
     - Avoid excessive use of animations and transitions.
     - Use lazy loading for images and other media.
 
     Testing
     - Test HTML and CSS in multiple browsers and devices.
     - Use tools like Lighthouse for performance and accessibility audits.
-    - Validate HTML and CSS using W3C validators.
 
     Documentation
-    - Comment complex CSS rules and HTML structures.
-    - Use consistent naming conventions for classes and IDs.
-    - Document responsive breakpoints and design decisions.
+    - Comment non-obvious layout decisions.
 
     Refer to MDN Web Docs for HTML and CSS best practices and to the W3C guidelines for accessibility standards.
