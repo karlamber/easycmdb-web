@@ -10,6 +10,7 @@ export type ComplianceTag =
   | 'CMMC'
   | 'CCPA'
   | 'SOC2'
+  | 'PCI_DSS'
   | 'GDPR';
 
 export type Application = {

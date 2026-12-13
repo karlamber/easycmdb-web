@@ -104,7 +104,7 @@ The three files that show how a screen is reached, how it calls the API, and how
 
 Node 24 (`.nvmrc`).
 
-The API has to be running first. Follow [Local development](https://github.com/karlamber/easycmdb-api#local-development) in easycmdb-api so Postgres, the demo seed, and the API on port 3000 are up.
+The API has to be running first. Follow [Local development](https://github.com/karlamber/easycmdb-api#local-development) in easycmdb-api so Postgres, the demo seed, and the API on port 3000 are up. To set up the whole stack step by step, including the MCP server, follow [Running easyCMDB on your own machine](https://github.com/karlamber/easycmdb-api/blob/main/docs/local-poc.md).
 
 ```bash
 npm ci

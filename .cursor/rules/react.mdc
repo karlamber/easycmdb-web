@@ -44,7 +44,7 @@ alwaysApply: false
 
 ## Testing
 
-- Use `@testing-library/react` patterns when adding component tests (Vitest + happy-dom).
+- `@testing-library/react` is not installed. Component tests render with `createRoot` + `act` inside `MemoryRouter` and a fresh `QueryClient` (Vitest + happy-dom). See `src/pages/manage/__tests__/ResourcesPage.test.tsx`.
 - Colocate tests in `__tests__/` next to the module under test.
 - Mock API modules, not axios globally, when testing pages.
 

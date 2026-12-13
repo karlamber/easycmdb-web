@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Clarify First, Code Second
 
-Before making any code or configuration changes, gather full understanding of the request. Ambiguity is the enemy of correct IaC.
+Before making any code or configuration changes, gather full understanding of the request.
 
 ## Default behavior
 
@@ -15,7 +15,7 @@ For any non-trivial request:
 2. **Ask clarifying questions one at a time**, walking down the decision tree branch by branch. Resolve each branch's dependent decisions before moving on.
 3. **Recommend an answer** for every question with brief reasoning. The user can confirm or override.
 4. **Present a brief plan** (files to touch, order of operations, expected blast radius) before writing.
-5. **Wait for explicit confirmation** before editing files, running `terragrunt`, or any AWS API call.
+5. **Wait for explicit confirmation** before editing files, adding dependencies, deploying (`npm run deploy:poc`), or any AWS API call.
 
 Use the `AskQuestion` tool when available so the user can pick from structured options.
 
@@ -31,22 +31,22 @@ If in doubt, ask.
 
 ## Scope expansion
 
-If fulfilling a request requires changes outside the original scope (e.g. fixing one stack requires editing a shared module, or a new dependency must be added to another stack), **pause and ask** before expanding scope. Do not silently grow the change.
+If fulfilling a request requires changes outside the original scope (e.g. fixing one page requires changing a shared component such as `DataTable` or `EntitySheet`, the auth store, or the router guards, or it needs a change in the easycmdb-api repo), **pause and ask** before expanding scope. Do not silently grow the change.
 
 ## Destructive or high-impact changes
 
-Changes touching production, shared infrastructure, IAM, networking, remote state, or secrets must always go through the question flow — even when the user has said "go ahead". See `iac-safety.mdc`.
+Changes touching auth (`src/auth/`, `src/stores/auth.ts`, route guards), role claim handling, deploy scripts, GitHub workflows, or secrets must always go through the question flow — even when the user has said "go ahead".
 
 ## Example
 
 Bad:
 
-> User: "Add a log level parameter for perseus."
-> Assistant immediately writes three files.
+> User: "Add an owner column to the applications list."
+> Assistant immediately edits the page, the types, and the API helpers.
 
 Good:
 
-> User: "Add a log level parameter for perseus."
-> Assistant: "Got it — adding a `LOG_LEVEL` parameter for `perseus` in this landscape.
-> Q1: Which environments should this be added to today — `sb` only, or `sb` + `dev`? (recommend `sb` only, then promote)
-> Once you confirm, I'll show you the planned edit to `perseus/ssm_param/terragrunt.hcl` before writing."
+> User: "Add an owner column to the applications list."
+> Assistant: "Got it — showing the owner on Discover → Applications.
+> Q1: Does the API already return an owner field on `/applications`, or does easycmdb-api need a change first? (recommend checking the API first; this repo only reads what it returns)
+> Once you confirm, I'll list the planned edits to `src/types/cmdb.ts` and `AllApplicationsPage.tsx` before writing."
