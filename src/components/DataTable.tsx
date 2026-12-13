@@ -39,6 +39,8 @@ export function DataTable<TData>({
 }: DataTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>([]);
 
+  // TanStack Table's API returns functions the React Compiler cannot memoize.
+  // eslint-disable-next-line react-hooks/incompatible-library -- supported table API
   const table = useReactTable({
     data,
     columns,
