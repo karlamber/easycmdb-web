@@ -48,6 +48,10 @@ export default typescriptEslint.config(
     },
     rules: {
       ...eslintPluginReactHooks.configs.recommended.rules,
+      // Fetch-on-mount and form-reset effects set state directly. The React
+      // Compiler is not part of this build, and rewriting those effects would
+      // change how pages load. The other recommended hooks rules stay on.
+      'react-hooks/set-state-in-effect': 'off',
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },

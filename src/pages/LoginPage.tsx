@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
 import { LogIn, User } from 'lucide-react';
@@ -30,7 +30,7 @@ export default function LoginPage() {
   const loginWithBasic = useAuthStore((s) => s.loginWithBasic);
 
   const authMode = readClientAuthMode();
-  const cognitoConfig = useMemo(() => readCognitoConfig(), []);
+  const cognitoConfig = readCognitoConfig();
   const showBasicLogin = basicAuthEnabled(authMode);
   const showCognitoLogin =
     cognitoAuthEnabled(authMode) && cognitoConfig !== null;

@@ -20,11 +20,10 @@ function base64UrlEncodeJson(payload: Record<string, unknown>): string {
   const utf8 = new TextEncoder().encode(JSON.stringify(payload));
   let binary = '';
   for (const b of utf8) binary += String.fromCharCode(b);
-  const b64 =
-    typeof btoa === 'function'
-      ? btoa(binary)
-      : Buffer.from(utf8).toString('base64');
-  return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(binary)
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
 }
 
 function jwt(payload: Record<string, unknown>): string {
